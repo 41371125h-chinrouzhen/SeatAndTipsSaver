@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: seatsaver
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: seatsaver-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: STAFF_USER
+        value: admin
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: DEVICE_API_KEY
+        generateValue: true
+      - key: SEATSAVER_DB
+        value: /var/data/seatsaver.db
+      - key: SEATSAVER_ZONES
+        value: /var/data/zones.json
+      - key: CORS_ORIGINS
+        value: ""
+      - key: DEV_SHOW_CODES
+        value: "0"
+      - key: CODE_LOGIN
+        value: "0"
+      - key: SERVER_FINDER
+        value: "0"
+      - key: AUTO_SCAN
+        value: "0"
+      - key: WAITER_DETECT
+        value: "0"
+      - key: ALLOW_REMOTE_VIDEO
+        value: "0"

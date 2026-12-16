@@ -1,0 +1,22 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "SeatSaver API and Website",
+			"type": "shell",
+			"command": "C:\\Users\\chinr\\AppData\\Local\\Python\\pythoncore-3.14-64\\Scripts\\uvicorn.exe",
+			"args": [
+				"app.main:app",
+				"--app-dir",
+				"backend",
+				"--host",
+				"0.0.0.0",
+				"--port",
+				"8000"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SeatSaver × TIPS SAVER | NFC Auto-Verified Tip Demo</title>
+  <style>
+    :root {
+      --bg: #f6f2ec;
+      --card: #ffffff;
+      --ink: #241e1b;
+      --muted: #70655d;
+      --line: #e7ded3;
+      --brand: #c85d22;
+      --brand-dark: #a64916;
+      --brand-soft: #fff2e8;
+      --ok: #1b8054;
+      --ok-soft: #e7f6ee;
+      --warn: #b37419;
+      --warn-soft: #fef6e4;
+      --danger: #b83227;
+      --danger-soft: #fdecea;
+      --coffee: #36251d;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(36, 30, 27, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      padding-bottom: 40px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 4px 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--coffee);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.4px;
+      box-shadow: 0 3px 10px rgba(54, 37, 29, 0.2);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge-demo {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border: 1px solid #f4d3bc;
+    }
+
+    /* NFC Verified Banner */
+    .nfc-banner {
+      background: linear-gradient(135deg, #146e47, #1e9460);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(27, 128, 84, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: popIn 0.32s ease;
+    }
+    .nfc-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nfc-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .nfc-title {
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nfc-table-pill {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .nfc-meta {
+      font-size: 11px;
+      opacity: 0.92;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .scan-mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .scan-mini-btn:active { transform: scale(0.97); }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #e9e1d7;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .small { font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.brand { background: var(--brand-soft); color: var(--brand-dark); }
+    .pill.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      border: 1.5px solid var(--line);
+      background: #faf7f3;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+    }
+    .chip.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .chip small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .chip.on small { color: var(--brand-dark); }
+
+    /* Segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    .seg-btn {
+      border: 1.5px solid var(--line);
+      background: #faf7f3;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn b { display: block; font-size: 12px; color: var(--ink); }
+    .seg-btn.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .seg-btn.on b { color: var(--brand-dark); }
+
+    /* Duty Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .key {
+      border: 1.5px solid var(--line);
+      background: #fcfaf7;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      color: var(--ink);
+    }
+    .key b {
+      display: block;
+      font-size: 15px;
+      line-height: 1.15;
+      margin-bottom: 3px;
+    }
+    .key span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .key.extra b::after {
+      content: " +1%";
+      font-size: 10px;
+      color: var(--ok);
+      font-weight: 800;
+    }
+    .key.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+    .key.on span { color: var(--brand-dark); }
+
+    /* Buttons & Inputs */
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--brand);
+      color: #fff;
+      transition: background 0.14s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:hover { background: var(--brand-dark); }
+    .btn.secondary { background: #eee7de; color: var(--ink); }
+    .btn.secondary:hover { background: #e3d9cc; }
+    .btn.ok { background: var(--ok); color: #fff; }
+    .btn.ok:hover { background: #146944; }
+    .btn.danger-soft { background: var(--danger-soft); color: var(--danger); }
+    .btn.sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus { border-color: var(--brand); }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    /* Lists */
+    .list { list-style: none; margin: 0; padding: 0; }
+    .list li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .list li:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .uid-row {
+      cursor: pointer;
+      border-radius: 10px;
+      padding: 9px 8px !important;
+      margin: 0 -8px;
+    }
+    .uid-row.selected { background: var(--brand-soft); }
+
+    /* Checkout */
+    .big-pct {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--brand-dark);
+      line-height: 1.05;
+      letter-spacing: -0.5px;
+    }
+    .reason-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0 12px;
+    }
+    .reason-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #f3ede5;
+      color: var(--coffee);
+    }
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+    .tip-sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tip-opt {
+      border: 1.5px solid var(--line);
+      background: #faf7f3;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .tip-opt b { display: block; font-size: 15px; }
+    .tip-opt small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .tip-opt.on {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .tip-opt.on small { color: var(--brand-dark); }
+
+    .stars { display: flex; gap: 6px; margin: 8px 0 10px; }
+    .star-btn {
+      border: 0;
+      background: transparent;
+      font-size: 28px;
+      cursor: pointer;
+      color: #d8cfc4;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .star-btn.on { color: #f2a424; }
+
+    /* Next step callout */
+    .next-step-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f3ede5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 452px;
+      z-index: 99;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--coffee);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+      margin-bottom: 8px;
+      animation: popIn 0.22s ease;
+    }
+    .toast b { display: block; margin-bottom: 2px; }
+
+    /* Success Card */
+    .thanks { text-align: center; padding: 24px 16px; }
+    .tick {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    details.formula-box {
+      margin-top: 10px;
+      border-top: 1px dashed var(--line);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.formula-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--coffee);
+    }
+
+    .footer-tools {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .link-btn {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 12px;
+      margin: 0 6px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toast-wrap" id="toasts"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SS</div>
+        <div>
+          <div class="brand-title">SeatSaver × TIPS SAVER</div>
+          <div class="brand-sub">Instant NFC Service Verification &amp; Tip Demo</div>
+        </div>
+      </div>
+      <span class="badge-demo">LIVE DEMO</span>
+    </header>
+
+    <!-- NFC Verified Banner -->
+    <div class="nfc-banner" id="nfcBanner">
+      <div class="nfc-left">
+        <div class="nfc-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/>
+            <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/>
+            <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/>
+            <path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <div class="nfc-title">
+            <span>NFC Tag Verified</span>
+            <span class="nfc-table-pill" id="bannerTable">T1</span>
+          </div>
+          <div class="nfc-meta" id="bannerUid">UID: 04 93 24 B6 D8 2A 81 · Auto-verified</div>
+        </div>
+      </div>
+      <button type="button" class="scan-mini-btn" id="scanNfcBtn" onclick="triggerNfcScan()">Scan Tag</button>
+    </div>
+
+    <!-- Role Switcher Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="waiter" onclick="switchTab('waiter')">1. Waiter</button>
+      <button class="tab-btn" data-tab="customer" onclick="switchTab('customer')">2. Customer</button>
+      <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')">3. Admin</button>
+    </nav>
+
+    <!-- TAB 1: WAITER NFC LOG (AUTO-VERIFIED) -->
+    <section id="view-waiter">
+      <div class="card">
+        <div class="card-head">
+          <h2>1. Waiter &amp; Table</h2>
+          <span class="pill ok">NFC Confirmed</span>
+        </div>
+
+        <label class="field-label" for="waiterName">Signed-in Waiter (Replaces Orange-Shirt Detection)</label>
+        <input id="waiterName" type="text" maxlength="40" value="Waiter A" oninput="saveWaiterName(this.value)" />
+
+        <label class="field-label">Active Table (Auto-filled via NFC Tag)</label>
+        <div class="chips" id="tableChips"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2. Tap Duties Performed (1–9)</h2>
+          <span class="pill ok">Instant Sync</span>
+        </div>
+        <p class="muted small" style="margin-top:0;">
+          Physical NFC tap confirms table presence automatically—no manual counter approval needed.
+        </p>
+
+        <div class="keypad" id="dutyKeypad"></div>
+
+        <div style="margin-top:12px;">
+          <button class="btn ok" id="saveDutiesBtn" onclick="submitDuties()" disabled>
+            Save NFC-Verified Service
+          </button>
+        </div>
+
+        <div class="next-step-bar">
+          <span id="waiterTipStatus">Current suggested tip for T1: <b>12%</b></span>
+          <button type="button" class="btn sm" onclick="switchTab('customer')">Customer View →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Today's Verified Service Log</h2>
+          <span class="muted small" id="waiterLogCount">0 logs</span>
+        </div>
+        <ul class="list" id="waiterLogs"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOMER CHECKOUT (TIPS SAVER) -->
+    <section id="view-customer" class="hidden">
+      <div id="checkoutMain">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="custTableTitle">Check Out · T1</h2>
+            <span class="pill ok">TIPS SAVER</span>
+          </div>
+          <div id="custServiceSummary"></div>
+        </div>
+
+        <div class="card">
+          <label class="field-label" style="margin-top:0;" for="billInput">Bill Amount (NT$)</label>
+          <input id="billInput" type="number" inputmode="numeric" value="320" min="1" oninput="updateBill(this.value)" />
+
+          <div style="margin-top:12px;display:flex;align-items:baseline;justify-content:space-between;">
+            <div>
+              <div class="muted small">Suggested Tip (NFC-Verified Service)</div>
+              <div class="big-pct" id="custSuggestedPct">10%</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted small">Estimated Tip</div>
+              <div style="font-size:21px;font-weight:800;" id="custSuggestedAmt">NT$32</div>
+            </div>
+          </div>
+
+          <div class="reason-pills" id="custReasons"></div>
+
+          <div class="tip-grid" id="tipOptions"></div>
+          <div class="tip-sub-grid" id="tipSubOptions"></div>
+
+          <div id="customTipWrap" class="hidden" style="margin-top:8px;">
+            <label class="field-label" for="customTipInput">Custom Tip Amount (NT$)</label>
+            <input id="customTipInput" type="number" inputmode="numeric" min="0" placeholder="Enter NT$ amount" oninput="updateCustomTip(this.value)" />
+          </div>
+          <p class="muted small" style="margin:6px 0 0;">Tipping is always optional. 100% goes directly to your server(s).</p>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:4px;">How was your service?</h2>
+          <div class="stars" id="starRow" role="radiogroup" aria-label="Star rating"></div>
+          <div class="chips" id="tagRow" style="margin-bottom:10px;"></div>
+          <input id="commentInput" type="text" maxlength="160" placeholder="Leave a quick note for your server (optional)" oninput="updateComment(this.value)" />
+          <p class="muted small" style="margin:6px 0 0;">Ratings and actual tips help calibrate future suggestions.</p>
+        </div>
+
+        <button class="btn" onclick="completeCheckout()">Submit Tip &amp; Release Table</button>
+      </div>
+
+      <div id="checkoutThanks" class="card thanks hidden">
+        <div class="tick">✓</div>
+        <h2 style="font-size:20px;margin:0 0 6px;">Thank you for visiting!</h2>
+        <p id="thanksDetail" class="muted"></p>
+        <p class="pill ok" style="margin:8px auto 14px;">Table Released · +10 Seat Points Earned</p>
+        <button class="btn secondary" onclick="resetCheckoutOnly()">Replay Checkout Demo</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADMIN MONITOR & AUDIT (NO MANUAL APPROVAL BOTTLENECK) -->
+    <section id="view-admin" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="adminPreviewTitle">T1 Live Tip Monitor</h2>
+          <span class="pill brand" id="adminSuggestedPill">Suggested 10%</span>
+        </div>
+
+        <label class="field-label" style="margin-top:0;">First-Visit Response Time (Demo Simulator)</label>
+        <div class="seg" id="latencySeg"></div>
+
+        <div id="adminSummary" class="muted small"></div>
+
+        <details class="formula-box">
+          <summary>Tip Formula &amp; Guardrails (SeatSaver Rules)</summary>
+          <div style="margin-top:6px;">
+            Base <b>10%</b> · <b>+1%</b> per confirmed extra duty (#4 Refill, #8 Special request, #9 Fix a problem; max +5%) · <b>+2%</b> if first visit ≤ 3 min, <b>−2%</b> if &gt; 10 min · Clamped between <b>5%–20%</b>. Tipping is always optional.
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>NFC Audit Trail (Exception Only)</h2>
+          <span class="pill ok">Auto-Verified</span>
+        </div>
+        <p class="muted small" style="margin-top:0;">
+          Logs verified by table NFC tags apply immediately. Managers only intervene to revoke suspicious entries.
+        </p>
+        <ul class="list" id="adminAuditLogs"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Table NFC UID Registry</h2>
+          <span class="pill ok">4 Tables Bound</span>
+        </div>
+        <ul class="list small" id="uidRegistry"></ul>
+      </div>
+    </section>
+
+    <div class="footer-tools">
+      SeatSaver IoT Standalone Demo · No Server Required<br />
+      <button class="link-btn" onclick="simulateNewTap()">Simulate T1 NFC Tap</button> ·
+      <button class="link-btn" onclick="resetAllDemo()">Reset Demo Data</button>
+    </div>
+  </div>
+
+  <script>
+    const TABLES = [
+      { id: "T1", name: "Window 2-Top", uid: "04 93 24 B6 D8 2A 81" },
+      { id: "T2", name: "Center 4-Top", uid: "04 A1 7C 3E 19 5B 22" },
+      { id: "T3", name: "Corner Sofa", uid: "04 C8 11 9F 42 7D 05" },
+      { id: "T4", name: "Bar Counter", uid: "04 F2 60 88 3A 1C 91" }
+    ];
+
+    const DUTIES = {
+      1: { name: "Serve water", extra: false },
+      2: { name: "Take order", extra: false },
+      3: { name: "Serve food / drinks", extra: false },
+      4: { name: "Refill drink", extra: true },
+      5: { name: "Clear plates", extra: false },
+      6: { name: "Clean / reset table", extra: false },
+      7: { name: "Bring bill / payment", extra: false },
+      8: { name: "Special request", extra: true },
+      9: { name: "Fix a problem", extra: true }
+    };
+
+    const LATENCY_MODES = [
+      { id: "quick", label: "≤ 3 min", deltaText: "+2% Quick", delta: 2 },
+      { id: "normal", label: "3–10 min", deltaText: "0% Standard", delta: 0 },
+      { id: "slow", label: "> 10 min", deltaText: "−2% Delayed", delta: -2 }
+    ];
+
+    const REVIEW_TAGS = ["Friendly service", "Fast response", "Proactive refill", "Clean & tidy"];
+    const STORAGE_KEY = "seatsaver_nfc_demo_en_v3";
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function getUrlContext() {
+      const search = new URLSearchParams(location.search);
+      const hashQuery = location.hash.includes("?") ? new URLSearchParams(location.hash.split("?")[1]) : null;
+      const rawTable = (search.get("table") || (hashQuery && hashQuery.get("table")) || "").toUpperCase();
+      const hasTableParam = TABLES.some(x => x.id === rawTable);
+      const viaNfc = search.get("nfc") === "1" || (hashQuery && hashQuery.get("nfc") === "1");
+      return { table: hasTableParam ? rawTable : "T1", hasTableParam, viaNfc };
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+    }
+
+    function defaultState() {
+      const ctx = getUrlContext();
+      return {
+        waiterName: "Waiter A",
+        selectedTable: ctx.table,
+        selectedDuties: [],
+        latencyMode: "quick",
+        logs: [
+          {
+            id: 1,
+            tableId: ctx.table,
+            uid: TABLES.find(x => x.id === ctx.table).uid,
+            waiter: "Waiter A",
+            time: nowTimeStr(),
+            status: "confirmed",
+            duties: [1, 3]
+          }
+        ],
+        bill: 320,
+        chosenTipMode: "suggested",
+        customTip: "",
+        stars: 5,
+        tags: ["Friendly service", "Fast response"],
+        comment: "",
+        checkedOut: false,
+        lastCheckout: null
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      const ctx = getUrlContext();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (ctx.hasTableParam) parsed.selectedTable = ctx.table;
+        if (!TABLES.some(x => x.id === parsed.selectedTable)) parsed.selectedTable = "T1";
+        if (!parsed.latencyMode) parsed.latencyMode = "quick";
+        if (!Array.isArray(parsed.logs)) parsed.logs = [];
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(title, body) {
+      const wrap = document.getElementById("toasts");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.innerHTML = `<b>${esc(title)}</b><span>${esc(body)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function switchTab(tab) {
+      ["waiter", "customer", "admin"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    function saveWaiterName(v) {
+      state.waiterName = v.trim() || "Waiter A";
+      persist();
+    }
+
+    function pickTable(id) {
+      state.selectedTable = id;
+      state.checkedOut = false;
+      persist();
+      renderAll();
+    }
+
+    function setLatencyMode(mode) {
+      state.latencyMode = mode;
+      persist();
+      renderAll();
+    }
+
+    function toggleDuty(n) {
+      state.selectedDuties = state.selectedDuties.includes(n)
+        ? state.selectedDuties.filter(x => x !== n)
+        : [...state.selectedDuties, n].sort((a, b) => a - b);
+      if (navigator.vibrate) navigator.vibrate(15);
+      renderWaiter();
+    }
+
+    function submitDuties() {
+      if (!state.selectedDuties.length) return;
+      const tbl = TABLES.find(x => x.id === state.selectedTable);
+      const duties = [...state.selectedDuties];
+      state.logs.unshift({
+        id: Date.now(),
+        tableId: tbl.id,
+        uid: tbl.uid,
+        waiter: state.waiterName,
+        time: nowTimeStr(),
+        status: "confirmed",
+        duties
+      });
+      state.selectedDuties = [];
+      state.checkedOut = false;
+      persist();
+      const updated = calcTipModel(tbl.id);
+      toast("NFC Service Verified Instantly", `${tbl.id}: ${duties.map(n => DUTIES[n].name).join(", ")} · Suggested tip now ${updated.pct}%.`);
+      renderAll();
+    }
+
+    function toggleRevokeLog(logId) {
+      const item = state.logs.find(x => x.id === logId);
+      if (!item) return;
+      item.status = item.status === "confirmed" ? "revoked" : "confirmed";
+      persist();
+      toast(
+        item.status === "revoked" ? "Entry Revoked" : "Entry Restored",
+        `${item.tableId} log ${item.status === "revoked" ? "excluded from" : "re-included in"} tip calculation.`
+      );
+      renderAll();
+    }
+
+    function calcTipModel(tableId) {
+      const confirmed = state.logs.filter(x => x.tableId === tableId && x.status === "confirmed");
+      const allDuties = confirmed.flatMap(x => x.duties);
+      const servers = [...new Set(confirmed.map(x => x.waiter))];
+      const counts = {};
+      allDuties.forEach(n => counts[n] = (counts[n] || 0) + 1);
+
+      let pct = 10;
+      const reasons = ["Base 10%"];
+
+      if (confirmed.length > 0) {
+        const lat = LATENCY_MODES.find(x => x.id === state.latencyMode) || LATENCY_MODES[0];
+        if (lat.delta > 0) {
+          pct += lat.delta;
+          reasons.push(`Quick first visit (${lat.label}) +${lat.delta}%`);
+        } else if (lat.delta < 0) {
+          pct += lat.delta;
+          reasons.push(`Delayed first visit (${lat.label}) ${lat.delta}%`);
+        }
+
+        const extraCount = allDuties.filter(n => DUTIES[n] && DUTIES[n].extra).length;
+        const extraBonus = Math.min(5, extraCount);
+        if (extraBonus > 0) {
+          pct += extraBonus;
+          reasons.push(`Extra effort ×${extraCount} +${extraBonus}%`);
+        }
+      } else {
+        reasons.push("Standard team tip (no duties logged)");
+      }
+
+      pct = Math.max(5, Math.min(20, pct));
+
+      let low = Math.max(5, Math.floor((pct - 1) / 5) * 5);
+      let high = Math.min(20, Math.ceil((pct + 1) / 5) * 5);
+      if (low === pct) low = Math.max(5, pct - 2);
+      if (high === pct) high = Math.min(20, pct + 2);
+      const opts = [...new Set([low, pct, high])].sort((a, b) => a - b);
+
+      return { confirmed, counts, servers, pct, reasons, opts };
+    }
+
+    function updateBill(v) {
+      state.bill = Math.max(0, Number(v) || 0);
+      persist();
+      renderCustomer();
+    }
+
+    function selectTipOption(mode) {
+      state.chosenTipMode = mode;
+      persist();
+      renderCustomer();
+    }
+
+    function updateCustomTip(v) {
+      state.customTip = v;
+      persist();
+    }
+
+    function setStars(n) {
+      state.stars = n;
+      persist();
+      renderCustomer();
+    }
+
+    function toggleTag(tag) {
+      state.tags = state.tags.includes(tag)
+        ? state.tags.filter(x => x !== tag)
+        : [...state.tags, tag];
+      persist();
+      renderCustomer();
+    }
+
+    function updateComment(v) {
+      state.comment = v;
+      persist();
+    }
+
+    function completeCheckout() {
+      const m = calcTipModel(state.selectedTable);
+      let tipLabel = "No tip (NT$0)";
+      if (state.chosenTipMode === "custom") {
+        const amt = Math.max(0, Math.round(Number(state.customTip) || 0));
+        tipLabel = `NT$${amt}`;
+      } else if (state.chosenTipMode !== 0) {
+        const pct = state.chosenTipMode === "suggested" ? m.pct : Number(state.chosenTipMode);
+        const amt = Math.round(state.bill * pct / 100);
+        tipLabel = `NT$${amt} (${pct}%)`;
+      }
+      state.checkedOut = true;
+      state.lastCheckout = {
+        tableId: state.selectedTable,
+        servers: m.servers.length ? m.servers.join(" & ") : "the café team",
+        tipLabel,
+        stars: state.stars
+      };
+      persist();
+      renderCustomer();
+      toast("Checkout Complete", `${state.selectedTable} released. Tip & review recorded.`);
+    }
+
+    function resetCheckoutOnly() {
+      state.checkedOut = false;
+      persist();
+      renderCustomer();
+    }
+
+    function pulseBanner() {
+      const b = document.getElementById("nfcBanner");
+      b.style.animation = "none";
+      b.offsetHeight;
+      b.style.animation = "popIn 0.32s ease";
+    }
+
+    async function triggerNfcScan() {
+      if ("NDEFReader" in window && window.isSecureContext) {
+        try {
+          const ndef = new NDEFReader();
+          await ndef.scan();
+          toast("Ready to Scan NFC", "Hold the back of your Android phone near the table NFC tag.");
+          ndef.onreading = (event) => {
+            const serial = (event.serialNumber || "").replace(/:/g, " ").toUpperCase();
+            const matched = TABLES.find(t => t.uid === serial);
+            if (matched) {
+              state.selectedTable = matched.id;
+              persist();
+              pulseBanner();
+              toast("Physical NFC Matched", `Auto-verified ${matched.id} (${matched.uid}).`);
+            } else {
+              pulseBanner();
+              toast("NFC Tag Read", `Serial ${serial || "detected"} → mapped to ${state.selectedTable} for demo.`);
+            }
+            renderAll();
+          };
+          return;
+        } catch (err) {
+          toast("NFC Fallback Mode", "Web NFC permission denied or unavailable; using simulated tap.");
+        }
+      }
+      simulateNewTap();
+    }
+
+    function simulateNewTap() {
+      const tbl = TABLES.find(x => x.id === state.selectedTable);
+      pulseBanner();
+      toast("NFC Tag Verified", `Auto-selected ${tbl.id} (${tbl.name}) · UID ${tbl.uid}`);
+    }
+
+    function resetAllDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      persist();
+      toast("Demo Reset", "All NFC logs and checkout states restored to initial defaults.");
+      renderAll();
+    }
+
+    function renderBanner() {
+      const tbl = TABLES.find(x => x.id === state.selectedTable);
+      const ctx = getUrlContext();
+      document.getElementById("bannerTable").textContent = tbl.id;
+      document.getElementById("bannerUid").textContent =
+        `UID: ${tbl.uid} · ${ctx.viaNfc ? "Opened via NFC URL" : "Auto-verified"}`;
+      const btn = document.getElementById("scanNfcBtn");
+      btn.textContent = ("NDEFReader" in window && window.isSecureContext) ? "Scan NFC" : "Tap Sim";
+    }
+
+    function renderWaiter() {
+      document.getElementById("waiterName").value = state.waiterName;
+      document.getElementById("tableChips").innerHTML = TABLES.map(t => `
+        <button type="button" class="chip ${state.selectedTable === t.id ? "on" : ""}" onclick="pickTable('${t.id}')">
+          ${esc(t.id)}<small>${esc(t.name)}</small>
+        </button>
+      `).join("");
+
+      document.getElementById("dutyKeypad").innerHTML = Object.entries(DUTIES).map(([n, d]) => {
+        const num = Number(n);
+        const on = state.selectedDuties.includes(num);
+        return `
+          <button type="button" class="key ${d.extra ? "extra" : ""} ${on ? "on" : ""}" onclick="toggleDuty(${num})">
+            <b>${num}</b>
+            <span>${esc(d.name)}</span>
+          </button>
+        `;
+      }).join("");
+
+      const saveBtn = document.getElementById("saveDutiesBtn");
+      saveBtn.disabled = state.selectedDuties.length === 0;
+      saveBtn.textContent = state.selectedDuties.length
+        ? `Save ${state.selectedTable} Service (${state.selectedDuties.length} selected)`
+        : "Save NFC-Verified Service";
+
+      const tipModel = calcTipModel(state.selectedTable);
+      document.getElementById("waiterTipStatus").innerHTML =
+        `Live suggested tip for <b>${esc(state.selectedTable)}</b>: <b>${tipModel.pct}%</b>`;
+
+      document.getElementById("waiterLogCount").textContent =
+        `${state.logs.length} ${state.logs.length === 1 ? "log" : "logs"}`;
+      const logsEl = document.getElementById("waiterLogs");
+      if (!state.logs.length) {
+        logsEl.innerHTML = `<li class="muted">No service logged yet. Pick duties above and tap Save.</li>`;
+      } else {
+        logsEl.innerHTML = state.logs.map(l => `
+          <li>
+            <div>
+              <b>${esc(l.time)} · ${esc(l.tableId)}</b> <span class="muted small">(${esc(l.waiter)})</span>
+              <div class="muted small">${l.duties.map(n => `${n} ${esc(DUTIES[n].name)}`).join(", ")}</div>
+              <div class="muted small mono">UID: ${esc(l.uid)}</div>
+            </div>
+            <span class="pill ${l.status === "confirmed" ? "ok" : "danger"}">
+              ${l.status === "confirmed" ? "NFC Verified" : "Revoked"}
+            </span>
+          </li>
+        `).join("");
+      }
+    }
+
+    function renderCustomer() {
+      const main = document.getElementById("checkoutMain");
+      const thanks = document.getElementById("checkoutThanks");
+      main.classList.toggle("hidden", state.checkedOut);
+      thanks.classList.toggle("hidden", !state.checkedOut);
+
+      if (state.checkedOut && state.lastCheckout) {
+        const lc = state.lastCheckout;
+        document.getElementById("thanksDetail").innerHTML =
+          `Your tip of <b>${esc(lc.tipLabel)}</b> and <b>${lc.stars}/5 star</b> review for <b>${esc(lc.tableId)}</b> have been sent to <b>${esc(lc.servers)}</b>.`;
+        return;
+      }
+
+      const tbl = TABLES.find(x => x.id === state.selectedTable);
+      const m = calcTipModel(state.selectedTable);
+      document.getElementById("custTableTitle").textContent = `Check Out · ${tbl.id} (${tbl.name})`;
+
+      const summaryEl = document.getElementById("custServiceSummary");
+      if (Object.keys(m.counts).length) {
+        summaryEl.innerHTML = `
+          <div style="margin-bottom:8px;">Served by <b style="color:var(--brand-dark);">${esc(m.servers.join(" & "))}</b> <span class="muted small">(NFC Auto-Verified)</span></div>
+          <div class="chips">
+            ${Object.entries(m.counts).map(([n, c]) =>
+              `<span class="pill ok">✓ ${esc(DUTIES[n].name)}${c > 1 ? " ×" + c : ""}</span>`
+            ).join("")}
+          </div>
+        `;
+      } else {
+        summaryEl.innerHTML = `<div class="muted small">No individual duties logged yet. Standard 10% tip goes to the café team.</div>`;
+      }
+
+      const billEl = document.getElementById("billInput");
+      if (document.activeElement !== billEl) billEl.value = state.bill || "";
+      document.getElementById("custSuggestedPct").textContent = `${m.pct}%`;
+      document.getElementById("custSuggestedAmt").textContent = `NT$${Math.round(state.bill * m.pct / 100)}`;
+      document.getElementById("custReasons").innerHTML = m.reasons
+        .map(r => `<span class="reason-tag">${esc(r)}</span>`).join("");
+
+      document.getElementById("tipOptions").innerHTML = m.opts.map(p => {
+        const isSug = p === m.pct;
+        const active = (state.chosenTipMode === "suggested" && isSug) || state.chosenTipMode === p;
+        const amt = Math.round(state.bill * p / 100);
+        return `
+          <button type="button" class="tip-opt ${active ? "on" : ""}" onclick="selectTipOption(${isSug ? "'suggested'" : p})">
+            <b>${p}%</b>
+            <small>NT$${amt}${isSug ? " · Suggested" : ""}</small>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("tipSubOptions").innerHTML = `
+        <button type="button" class="tip-opt ${state.chosenTipMode === "custom" ? "on" : ""}" onclick="selectTipOption('custom')">
+          <b>Other</b>
+          <small>Custom NT$</small>
+        </button>
+        <button type="button" class="tip-opt ${state.chosenTipMode === 0 ? "on" : ""}" onclick="selectTipOption(0)">
+          <b>No tip</b>
+          <small>NT$0</small>
+        </button>
+      `;
+
+      document.getElementById("customTipWrap").classList.toggle("hidden", state.chosenTipMode !== "custom");
+      const customEl = document.getElementById("customTipInput");
+      if (document.activeElement !== customEl) customEl.value = state.customTip;
+
+      document.getElementById("starRow").innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" class="star-btn ${n <= state.stars ? "on" : ""}" onclick="setStars(${n})" aria-label="${n} stars">★</button>
+      `).join("");
+
+      document.getElementById("tagRow").innerHTML = REVIEW_TAGS.map(tag => `
+        <button type="button" class="chip ${state.tags.includes(tag) ? "on" : ""}" style="padding:6px 10px;font-size:12px;" data-tag="${esc(tag)}">${esc(tag)}</button>
+      `).join("");
+      document.querySelectorAll("#tagRow .chip").forEach(btn => {
+        btn.onclick = () => toggleTag(btn.dataset.tag);
+      });
+
+      const commentEl = document.getElementById("commentInput");
+      if (document.activeElement !== commentEl) commentEl.value = state.comment || "";
+    }
+
+    function renderAdmin() {
+      document.getElementById("latencySeg").innerHTML = LATENCY_MODES.map(m => `
+        <button type="button" class="seg-btn ${state.latencyMode === m.id ? "on" : ""}" onclick="setLatencyMode('${m.id}')">
+          <b>${esc(m.label)}</b>${esc(m.deltaText)}
+        </button>
+      `).join("");
+
+      const m = calcTipModel(state.selectedTable);
+      document.getElementById("adminPreviewTitle").textContent = `${state.selectedTable} Live Tip Monitor`;
+      document.getElementById("adminSuggestedPill").textContent = `Suggested ${m.pct}%`;
+      document.getElementById("adminSummary").innerHTML = `
+        <div><b>Active Table:</b> ${esc(state.selectedTable)} (${m.confirmed.length} verified ${m.confirmed.length === 1 ? "visit" : "visits"})</div>
+        <div style="margin-top:4px;"><b>Breakdown:</b> ${m.reasons.map(esc).join(" · ")}</div>
+        <div style="margin-top:4px;"><b>Verified Duties:</b> ${
+          Object.keys(m.counts).length
+            ? Object.entries(m.counts).map(([n, c]) => `${esc(DUTIES[n].name)}${c > 1 ? " ×" + c : ""}`).join(", ")
+            : "None yet (defaults to standard 10%)"
+        }</div>
+      `;
+
+      const auditEl = document.getElementById("adminAuditLogs");
+      if (!state.logs.length) {
+        auditEl.innerHTML = `<li class="muted small">No NFC logs recorded yet.</li>`;
+      } else {
+        auditEl.innerHTML = state.logs.map(l => `
+          <li>
+            <div>
+              <b>${esc(l.time)} · ${esc(l.tableId)}</b> <span class="muted small">(${esc(l.waiter)})</span>
+              <div class="muted small">${l.duties.map(n => `${n} ${esc(DUTIES[n].name)}`).join(", ")}</div>
+              <div class="muted small mono">UID: ${esc(l.uid)}</div>
+            </div>
+            <button type="button" class="btn sm ${l.status === "confirmed" ? "danger-soft" : "secondary"}" onclick="toggleRevokeLog(${l.id})">
+              ${l.status === "confirmed" ? "Revoke" : "Restore"}
+            </button>
+          </li>
+        `).join("");
+      }
+
+      document.getElementById("uidRegistry").innerHTML = TABLES.map(t => {
+        const visits = state.logs.filter(x => x.tableId === t.id && x.status === "confirmed").length;
+        return `
+          <li class="uid-row ${state.selectedTable === t.id ? "selected" : ""}" onclick="pickTable('${t.id}')">
+            <span>
+              <b>${esc(t.id)} · ${esc(t.name)}</b><br>
+              <span class="muted mono">UID: ${esc(t.uid)}</span>
+            </span>
+            <span class="pill ${visits ? "ok" : "brand"}">${visits ? `${visits} verified` : "Bound"}</span>
+          </li>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderBanner();
+      renderWaiter();
+      renderCustomer();
+      renderAdmin();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
